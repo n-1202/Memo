@@ -32,9 +32,9 @@ input[type=text],input[type=search],input[type=date],input[type=number],select{f
 <style>
 header{position:sticky;top:0;z-index:5;background:var(--bg)}
 .bar{max-width:900px;margin:auto;padding:12px 16px 10px;display:flex;align-items:center;gap:8px}
-.bar:has(#addBtn:not(.hide)){padding:15px 16px 12px}
-.bar:has(#addBtn:not(.hide)) h1 .lg{margin-block:0}
-header:has(#addBtn:not(.hide))~main{margin-top:-15px}
+.bar:has(#moreBtn:not(.hide)){padding:15px 16px 12px}
+.bar:has(#moreBtn:not(.hide)) h1 .lg{margin-block:0}
+header:has(#moreBtn:not(.hide))~main{margin-top:-15px}
 h1{font:800 22px/1.1 var(--en);margin:0;flex:1;letter-spacing:.01em}
 h1 .lg{display:inline-flex;align-items:center;height:56px;margin-block:-5px;box-sizing:border-box;background:var(--bg);border-radius:999px;padding:0 29px;box-shadow:0 2px 10px #0000001f;font-size:23.5px}
 h1 .lg i{font-style:normal;color:var(--hi)}
@@ -66,7 +66,7 @@ h1.in .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;ov
     <button class="ob ic hide" id="selBtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="ob ic hide" id="editBtn" aria-label="メニュー"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
     
-    <button class="btn plus" id="addBtn" aria-label="追加"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button class="btn plus" id="sumBtn" aria-label="まとめ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <button class="btn plus mor" id="moreBtn" aria-label="バックアップ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
   </div>
 </header>
@@ -345,7 +345,7 @@ function render(){requestAnimationFrame(setHH);
   const sm=!f&&location.hash==='#sum';
   if(location.hash&&!f&&!sm&&folders.length&&store)history.replaceState(null,'',location.pathname+location.search);
   $('home').classList.toggle('hide',!!f||sm);$('folder').classList.toggle('hide',!f);$('summary').classList.toggle('hide',!sm);$('homeTools').classList.toggle('hide',!!f||sm||!folders.length);
-  $('back').classList.toggle('hide',!f&&!sm);$('selBtn').classList.toggle('hide',!f);$('editBtn').classList.toggle('hide',!f);$('addBtn').classList.toggle('hide',!!f||sm);$('moreBtn').classList.toggle('hide',!!f||sm);
+  $('back').classList.toggle('hide',!f&&!sm);$('selBtn').classList.toggle('hide',!f);$('editBtn').classList.toggle('hide',!f);$('sumBtn').classList.toggle('hide',!!f||sm||!folders.length);$('moreBtn').classList.toggle('hide',!!f||sm);
   if(f)renderFolder(f);else if(sm){$('ttl').className='';$('ttl').innerHTML='';renderSum()}else{$('ttl').className='';$('ttl').innerHTML='<span class="lg"><i>P</i>HOTO</span>';renderHome()}
   if(openNo&&f&&!$('dim').classList.contains('hide'))itemSheet(f,openNo,true);
 }
@@ -413,7 +413,7 @@ const ICK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><p
 function endSel(){sel=false;picked.clear();$('selBtn').classList.remove('on');$('selBtn').setAttribute('aria-pressed','false');$('selBtn').innerHTML=ICK;$('selBtn').setAttribute('aria-label','選択');render()}
 
 /* ---------- イベント ---------- */
-$('addBtn').onclick=()=>folderSheet(null);
+$('sumBtn').onclick=()=>{location.hash='sum'};
 $('editBtn').onclick=()=>{const f=cur();if(f)menuSheet(f)};
 $('back').onclick=()=>{endSel();location.hash=''};
 $('summary').onclick=e=>{const b=e.target.closest('[data-f]');if(b)location.hash='f-'+b.dataset.f};
@@ -460,11 +460,11 @@ async function saveBackup(){
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
   }catch(e){note('バックアップを作れませんでした。')}}
 $('moreBtn').onclick=()=>sheet(`<div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-      <button value="sum"><span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>まとめ</button>
+      <button value="add"><span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>追加</button>
       <button value="save"><span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>保存</button>
       <label for="bkFile" class="tl"><span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>読み込む</label>
     </div>
-    <button value="cancel" class="ds-c">やめる</button>`,v=>{if(v==='save')saveBackup();if(v==='sum')location.hash='sum';},'fs');
+    <button value="cancel" class="ds-c">やめる</button>`,v=>{if(v==='save')saveBackup();if(v==='add')setTimeout(()=>folderSheet(null),0);},'fs');
 $('bkFile').onchange=async e=>{closeSheet();const file=e.target.files[0];e.target.value='';if(!file)return;
   try{const d=JSON.parse(await file.text());if(d.app!=='stphoto'||!Array.isArray(d.folders))throw 0;
     if(!confirm('バックアップを読み込みます。いまこの端末にある内容は、バックアップの内容に置き換わります。よろしいですか？'))return;
